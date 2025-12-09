@@ -1,65 +1,87 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from "react";
+import { Header } from "./components/Header";
+import { ImageSlider } from "./components/ImageSlider";
+import { JoinRequestForm } from "./components/JoinRequestForm";
+import { SignInForm } from "./components/SignInForm";
 
-export default function Home() {
+const images = [
+  "/images/image1.jpg",
+  "/images/image2.jpg",
+  "/images/image3.jpg",
+];
+
+export default function LandingPage() {
+  useEffect(() => {
+    fetch("/api/setup/admin")
+      .then((res) => res.json())
+      .then((data) => console.log(data))
+      .catch((err) => console.error(err));
+  }, []);
+
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [showSignInForm, setShowSignInForm] = useState(false);
+  const [currentImage, setCurrentImage] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(
+      () => setCurrentImage((prev) => (prev + 1) % images.length),
+      3000
+    );
+    return () => clearInterval(interval);
+  }, []);
+
+  const closeForms = () => {
+    setShowRequestForm(false);
+    setShowSignInForm(false);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen w-full flex flex-col bg-linear-to-b from-teal-50 to-white relative">
+      <Header
+        onRequestClick={() => {
+          setShowRequestForm(true);
+          setShowSignInForm(false);
+        }}
+        onSignInClick={() => {
+          setShowSignInForm(true);
+          setShowRequestForm(false);
+        }}
+      />
+      <ImageSlider images={images} currentImage={currentImage} />
+
+      {/* About Section */}
+      <section className="px-6 py-32 text-center max-w-3xl mx-auto">
+        <p className="text-teal-700 text-lg md:text-xl">
+          This platform handles announcements and activities for the New Lgon
+          Twi Congregation. Manage things like announcements, symposium
+          reminders, field ministry tracking, community events, member
+          check-ins, and volunteer coordination seamlessly. Stay connected,
+          informed, and engaged with everything happening in the congregation.
+        </p>
+      </section>
+
+      {/* Forms Overlay */}
+      {(showRequestForm || showSignInForm) && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          onClick={closeForms}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md relative"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button
+              onClick={closeForms}
+              className="absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full bg-red-500 text-white hover:bg-red-600 transition-colors"
+            >
+              &times; {/* or use ✕ */}
+            </button>
+            {showRequestForm && <JoinRequestForm closeForms={closeForms} />}
+            {showSignInForm && <SignInForm closeForms={closeForms} />}
+          </div>
         </div>
-      </main>
+      )}
     </div>
   );
 }
